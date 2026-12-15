@@ -50,7 +50,7 @@ only the last brief text and a mute flag under `~/.claude/voice-brief/`.
 ## Install (macOS)
 
 ```bash
-git clone https://github.com/<your-username>/claude-code-voice-brief.git
+git clone https://github.com/LanghiDev/claude-code-voice-brief.git
 cd claude-code-voice-brief
 bash install-mac.sh
 ```

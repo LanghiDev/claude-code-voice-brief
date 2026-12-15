@@ -47,7 +47,7 @@ resumo e uma flag de mudo em `~/.claude/voice-brief/`.
 ## Instalar (macOS)
 
 ```bash
-git clone https://github.com/<seu-usuario>/claude-code-voice-brief.git
+git clone https://github.com/LanghiDev/claude-code-voice-brief.git
 cd claude-code-voice-brief
 bash install-mac.sh
 ```
