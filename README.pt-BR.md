@@ -8,8 +8,8 @@ de você** — e lê só esse resumo em voz alta, localmente, no seu Mac.
 
 Combinado com ditado (segurar `fn` com o app do Muse para Mac, ou o
 Ditado do macOS), o ciclo vira conversa: você fala o prompt, o Claude
-trabalha, você ouve o resumo. Se você se distrair, cerca de um minuto
-depois ele te chama de volta: *"O Claude está esperando você."*
+trabalha, você ouve o resumo. Quando ele precisa da sua aprovação ou de
+uma resposta, ele avisa em voz alta — e fica em silêncio no resto do tempo.
 
 ## Por quê
 

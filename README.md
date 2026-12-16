@@ -8,8 +8,8 @@ you** — and reads only that summary aloud, locally, on your Mac.
 
 Pair it with dictation (hold `fn` with the Muse Mac app, or macOS Dictation)
 and the loop becomes conversational: you speak the prompt, Claude works,
-you hear the brief. If you get distracted, about a minute later it calls
-you back: *"Claude is waiting for you."*
+you hear the brief. When it needs your approval or an answer, it says so
+out loud — and stays quiet otherwise.
 
 [Leia em português](README.pt-BR.md)
 
