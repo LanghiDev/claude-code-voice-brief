@@ -60,7 +60,23 @@ testa a voz. Depois, numa sessão nova do Claude Code:
 /output-style Voz
 ```
 
-### Escolha uma voz natural
+## Instalar (Linux)
+
+```bash
+git clone https://github.com/LanghiDev/claude-code-voice-brief.git
+cd claude-code-voice-brief
+bash install-linux.sh
+```
+
+Precisa de uma voz local: `sudo apt install speech-dispatcher espeak-ng` (o
+script usa o `spd-say`). Para uma voz bem mais natural, rode
+`CLAUDE_VOICE_PIPER=1 bash install-linux.sh`: ele instala o
+[Piper](https://github.com/OHF-Voice/piper1-gpl) em `~/.claude/voice-brief/venv`
+e baixa a voz pt_BR `faber` (cerca de 63 MB). Qualquer outro modelo do Piper
+funciona com `CLAUDE_VOICE_PIPER_MODEL=/caminho/modelo.onnx`. Um resumo novo
+corta o anterior, e o `--mute` interrompe a fala em curso.
+
+### Escolha uma voz natural (macOS)
 
 O script chama `say` **sem** `-v`, de propósito: as vozes da Siri — as
 que soam naturais — não podem ser escolhidas pelo `-v`; elas só falam
