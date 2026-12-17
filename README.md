@@ -69,7 +69,23 @@ For spoken notifications in English too, add
 `export CLAUDE_VOICE_LANG=en` to your shell profile (Portuguese is the
 default; use `/output-style Voz` for the Portuguese brief).
 
-### Pick a natural voice
+## Install (Linux)
+
+```bash
+git clone https://github.com/LanghiDev/claude-code-voice-brief.git
+cd claude-code-voice-brief
+bash install-linux.sh
+```
+
+Needs a local TTS: `sudo apt install speech-dispatcher espeak-ng` (the script
+uses `spd-say`). For a much more natural voice, run
+`CLAUDE_VOICE_PIPER=1 bash install-linux.sh`: it installs
+[Piper](https://github.com/OHF-Voice/piper1-gpl) in `~/.claude/voice-brief/venv`
+and downloads the pt_BR `faber` voice (about 63 MB). Any other Piper model works
+through `CLAUDE_VOICE_PIPER_MODEL=/path/to/model.onnx`. A new brief cuts the
+previous one, and `--mute` stops the speech in progress.
+
+### Pick a natural voice (macOS)
 
 The script calls `say` **without** `-v`, on purpose: Siri voices — the
 natural-sounding ones — cannot be selected with `-v`; they only speak

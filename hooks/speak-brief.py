@@ -26,6 +26,7 @@ STATE_DIR = Path.home() / ".claude" / "voice-brief"
 LAST_BRIEF = STATE_DIR / "last-brief.txt"
 MUTED = STATE_DIR / "muted"
 IDLE_SUPPRESSED = STATE_DIR / "idle-suppressed"
+PIPER_DEFAULT_MODEL = STATE_DIR / "voices" / "pt_BR-faber-medium.onnx"
 MAX_CHARS = 1200
 LANG = os.environ.get("CLAUDE_VOICE_LANG", "pt").strip().lower()
 EN = LANG.startswith("en")
@@ -109,6 +110,16 @@ def extract_brief(message: str) -> str:
     return ""
 
 
+def stop_speaking() -> None:
+    """Cut the speech in progress (Linux), so briefs never overlap."""
+    if platform.system() != "Linux":
+        return
+    if shutil.which("spd-say"):
+        subprocess.run(["spd-say", "-C"], stderr=subprocess.DEVNULL)
+    for name in ("piper", "aplay"):
+        subprocess.run(["pkill", "-x", name], stderr=subprocess.DEVNULL)
+
+
 def speak(text: str) -> None:
     text = clean(text)
     if not text or MUTED.exists():
@@ -143,21 +154,29 @@ def speak(text: str) -> None:
             input=text, text=True,
         )
     else:  # Linux: prefer a local neural voice if Piper is set up
-        piper_model = os.environ.get("CLAUDE_VOICE_PIPER_MODEL")
-        if piper_model and shutil.which("piper") and shutil.which("aplay"):
+        stop_speaking()
+        piper_model = os.environ.get("CLAUDE_VOICE_PIPER_MODEL") or (
+            str(PIPER_DEFAULT_MODEL) if PIPER_DEFAULT_MODEL.exists() else ""
+        )
+        piper_bin = shutil.which("piper") or str(STATE_DIR / "venv" / "bin" / "piper")
+        if piper_model and os.access(piper_bin, os.X_OK) and shutil.which("aplay"):
             piper = subprocess.Popen(
-                ["piper", "--model", piper_model, "--output-raw"],
+                [piper_bin, "--model", piper_model, "--output-raw"],
                 stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True,
             )
+            # Feed the text first and close stdin: aplay blocks until Piper's
+            # output ends, so sending the text afterwards would deadlock.
+            piper.stdin.write(text)
+            piper.stdin.close()
             subprocess.run(
-                ["aplay", "-r", "22050", "-f", "S16_LE", "-t", "raw", "-"],
+                ["aplay", "-q", "-r", "22050", "-f", "S16_LE", "-t", "raw", "-"],
                 stdin=piper.stdout,
             )
-            piper.communicate(text)
+            piper.wait()
         elif shutil.which("espeak-ng"):
             subprocess.run(["espeak-ng", "-v", "en" if EN else "pt-br", "-s", "165"], input=text, text=True)
         elif shutil.which("spd-say"):
-            subprocess.run(["spd-say", "-l", "en" if EN else "pt-BR", text])
+            subprocess.run(["spd-say", "-l", "en" if EN else "pt-BR", "--", text])
         else:
             print("No local TTS found (piper, espeak-ng or spd-say).", file=sys.stderr)
 
@@ -241,6 +260,7 @@ def main(argv) -> int:
         return hook()
     if "--mute" in argv:
         MUTED.touch()
+        stop_speaking()
         print("Voice off." if EN else "Voz desligada.")
     elif "--unmute" in argv:
         MUTED.unlink(missing_ok=True)
